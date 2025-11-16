@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SKCM DataHub — Modular Student Data System v1.0</title>
+<style>
+:root{
+--bg:#f3f4f6;
+--card:#ffffff;
+--ink:#111827;
+--muted:#6b7280;
+--accent:#2563eb;
+--accent-soft:#dbeafe;
+--danger:#b91c1c;
+--line:#e5e7eb;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+body{
+background:var(--bg);
+color:var(--ink);
+min-height:100vh;
+display:flex;
+}
+.app-shell{
+display:flex;
+width:100%;
+max-width:1400px;
+margin:0 auto;
+}
+.sidebar{
+width:260px;
+background:#0f172a;
+color:#e5e7eb;
+display:flex;
+flex-direction:column;
+padding:1rem;
+}
+.brand{
+padding:.5rem .75rem 1rem;
+border-bottom:1px solid rgba(148,163,184,.3);
+margin-bottom:.5rem;
+}
+.brand-title{
+font-size:1rem;
+font-weight:700;
+}
+.brand-sub{
+font-size:.75rem;
+color:#9ca3af;
+}
+.module-list{
+list-style:none;
+margin-top:.5rem;
+flex:1;
+overflow:auto;
+}
+.module-item{
+margin-bottom:.25rem;
+}
+.module-btn{
+width:100%;
+text-align:left;
+border:none;
+background:transparent;
+color:#e5e7eb;
+padding:.5rem .75rem;
+border-radius:.5rem;
+font-size:.85rem;
+display:flex;
+align-items:center;
+justify-content:space-between;
+cursor:pointer;
+}
+.module-btn span.label{
+flex:1;
+}
+.module-btn span.tag{
+font-size:.7rem;
+padding:.1rem .4rem;
+border-radius:999px;
+background:rgba(148,163,184,.2);
+}
+.module-btn.active{
+background:rgba(37,99,235,.25);
+}
+.module-btn:hover{
+background:rgba(30,64,175,.65);
+}
+.sidebar-footer{
+font-size:.7rem;
+color:#9ca3af;
+border-top:1px solid rgba(148,163,184,.3);
+padding-top:.5rem;
+margin-top:.5rem;
+}
+
+.main{
+flex:1;
+padding:1rem 1.25rem;
+display:flex;
+flex-direction:column;
+gap:.75rem;
+}
+.topbar{
+display:flex;
+flex-wrap:wrap;
+justify-content:space-between;
+gap:.5rem;
+align-items:flex-start;
+}
+.title-block h1{
+font-size:1.15rem;
+font-weight:700;
+}
+.title-block p{
+font-size:.8rem;
+color:var(--muted);
+}
+.chip-row{
+display:flex;
+flex-wrap:wrap;
+gap:.35rem;
+}
+.chip{
+font-size:.72rem;
+padding:.15rem .4rem;
+border-radius:999px;
+background:var(--accent-soft);
+color:#1d4ed8;
+}
+.card{
+background:var(--card);
+border-radius:.75rem;
+padding:.9rem;
+border:1px solid var(--line);
+}
+.card-header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:.4rem;
+}
+.card-header h2{
+font-size:.9rem;
+}
+.card-header p{
+font-size:.75rem;
+color:var(--muted);
+}
+.card-actions{
+display:flex;
+flex-wrap:wrap;
+gap:.35rem;
+margin-bottom:.5rem;
+}
+.btn{
+border:none;
+border-radius:.5rem;
+padding:.35rem .75rem;
+font-size:.78rem;
+cursor:pointer;
+display:inline-flex;
+align-items:center;
+gap:.25rem;
+}
+.btn-primary{
+background:var(--accent);
+color:white;
+}
+.btn-ghost{
+background:#f9fafb;
+color:#111827;
+border:1px solid var(--line);
+}
+.btn-danger{
+background:var(--danger);
+color:white;
+}
+.btn:disabled{
+opacity:.5;
+cursor:not-allowed;
+}
+
+.form-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+gap:.45rem .75rem;
+margin-bottom:.4rem;
+}
+.form-group{
+display:flex;
+flex-direction:column;
+gap:.15rem;
+}
+.form-group label{
+font-size:.75rem;
+color:var(--muted);
+}
+.form-group input,
+.form-group select,
+.form-group textarea{
+font-size:.8rem;
+padding:.35rem .4rem;
+border-radius:.45rem;
+border:1px solid var(--line);
+}
+.form-group textarea{
+min-height:60px;
+resize:vertical;
+}
+.form-footer{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:.5rem;
+margin-top:.15rem;
+}
+.form-footer small{
+font-size:.7rem;
+color:var(--muted);
+}
+
+.table-wrap{
+margin-top:.5rem;
+border-radius:.6rem;
+border:1px solid var(--line);
+overflow:auto;
+}
+table{
+width:100%;
+border-collapse:collapse;
+font-size:.78rem;
+}
+thead{
+background:#f9fafb;
+}
+th,td{
+padding:.4rem .45rem;
+border-bottom:1px solid var(--line);
+text-align:left;
+}
+tbody tr:nth-child(even){
+background:#f9fafb;
+}
+.badge{
+display:inline-flex;
+align-items:center;
+border-radius:999px;
+font-size:.7rem;
+padding:.1rem .4rem;
+}
+.badge-pill{
+background:#f3f4f6;
+color:#111827;
+}
+.badge-red{
+background:#fee2e2;
+color:#b91c1c;
+}
+.actions-cell{
+display:flex;
+gap:.25rem;
+}
+@media(max-width:900px){
+body{display:block}
+.app-shell{flex-direction:column}
+.sidebar{
+width:100%;
+flex-direction:row;
+overflow:auto;
+}
+.module-list{
+display:flex;
+flex-direction:row;
+gap:.25rem;
+}
+.module-item{min-width:160px;}
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar">
+<div class="brand">
+<div class="brand-title">SKCM DataHub</div>
+<div class="brand-sub">Modular Student Data System</div>
+</div>
+<ul class="module-list" id="moduleList"></ul>
+<div class="sidebar-footer">
+<div><strong>Tips modular:</strong></div>
+<div>Ubah/tambah modul & kolum hanya di bahagian <code>MODULES</code> dalam kod. Struktur lain auto ikut.</div>
+</div>
+</aside>
+<main class="main">
+<div class="topbar">
+<div class="title-block">
+<h1 id="pageTitle">Pilih modul data</h1>
+<p id="pageDesc">Sila pilih salah satu modul di sebelah kiri untuk mula mengurus data.</p>
+</div>
+<div class="chip-row">
+<span class="chip">Simpan data dalam peranti (localStorage)</span>
+<span class="chip">Import / Export CSV</span>
+<span class="chip">Tambah modul mudah</span>
+</div>
+</div>
+
+<section class="card" id="formCard" style="display:none;">
+<div class="card-header">
+<div>
+<h2 id="formTitle">Rekod baharu</h2>
+<p id="formSubtitle">Isi maklumat dan klik “Simpan Rekod”.</p>
+</div>
+<div class="card-actions">
+<label class="btn btn-ghost">
+<span>📂 Import CSV</span>
+<input type="file" id="importFile" accept=".csv" style="display:none;">
+</label>
+<button class="btn btn-ghost" id="btnExport">⬇️ Export CSV</button>
+<button class="btn btn-danger" id="btnClear">🧹 Kosongkan Modul</button>
+</div>
+</div>
+<form id="dataForm">
+<div class="form-grid" id="formFields"></div>
+<div class="form-footer">
+<small id="formHint">Field bertanda * disaran diisi sebagai medan rujukan utama (contoh: No IC).</small>
+<div>
+<input type="hidden" id="recordIndex" value="">
+<button type="button" class="btn btn-ghost" id="btnReset">Reset</button>
+<button type="submit" class="btn btn-primary" id="btnSubmit">💾 Simpan Rekod</button>
+</div>
+</div>
+</form>
+</section>
+
+<section class="card" id="tableCard" style="display:none;">
+<div class="card-header">
+<div>
+<h2>Senarai Rekod</h2>
+<p id="tableSubtitle">Rekod dalam modul ini akan dipaparkan di sini.</p>
+</div>
+<div>
+<input type="search" id="searchBox" placeholder="Cari nama / IC / kelas…" style="font-size:.78rem;padding:.3rem .4rem;border-radius:.45rem;border:1px solid var(--line);min-width:190px;">
+</div>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr id="tableHeadRow"></tr>
+</thead>
+<tbody id="tableBody"></tbody>
+</table>
+</div>
+</section>
+
+<section class="card" id="emptyCard">
+<div class="card-header">
+<div>
+<h2>Selamat datang ke SKCM DataHub</h2>
+<p>Pilih modul di sebelah kiri. Data setiap modul diurus secara berasingan, tetapi menggunakan struktur kod yang sama.</p>
+</div>
+</div>
+<ul style="font-size:.8rem;color:var(--muted);padding-left:1rem;margin-top:.3rem;line-height:1.5;">
+<li><strong>Modular:</strong> Tambah/ubah modul hanya di bahagian <code>MODULES</code> (JavaScript) tanpa mengganggu struktur asas app.</li>
+<li><strong>Fleksibel:</strong> Setiap modul boleh mempunyai kolum berbeza mengikut keperluan (Murid Semasa, Baharu, Keluar, Arkib, Bantuan, Kehadiran dan lain-lain).</li>
+<li><strong>Ringan & offline:</strong> Semua data disimpan di pelayar (localStorage). Sesuai untuk kegunaan harian HEM.</li>
+</ul>
+</section>
+</main>
+</div>
+
+<script>
+/**
+* ==============================
+* KONFIGURASI MODUL (MODULAR)
+* ==============================
+* Di sinilah cikgu boleh tambah/ubah modul tanpa usik kod lain.
+* Setiap modul ada:
+* - id : unik (tanpa ruang)
+* - name : nama paparan
+* - tag : label kecil di sidebar
+* - desc : keterangan ringkas
+* - fields : senarai kolum untuk modul tersebut
+* - key : nama medan (jangan guna ruang, guna _)
+* - label : label paparan
+* - type : 'text' | 'number' | 'date' | 'select' | 'textarea'
+* - hint : (optional) panduan ringkas
+* - options: (optional) untuk select
+*/
+
+const MODULES = [
+{
+id: 'murid_semasa',
+name: 'Data Murid Semasa',
+tag: 'Enrolmen',
+desc: 'Senarai murid yang sedang berdaftar dan aktif di SKCM.',
+fields: [
+{ key: 'nama', label: 'Nama Murid', type: 'text', hint: 'Rujukan utama' },
+{ key: 'no_ic', label: 'No. IC / Sijil Lahir', type: 'text', hint: 'Disaran unik' },
+{ key: 'jantina', label: 'Jantina', type: 'select', options:['Lelaki','Perempuan'] },
+{ key: 'kelas', label: 'Kelas', type: 'text' },
+{ key: 'tahun', label: 'Tahun', type: 'number' },
+{ key: 'status_bantuan', label: 'Status Bantuan', type: 'text', hint:'Contoh: RMT/KWAMP/SPBT/Tiada' }
+]
+},
+{
+id: 'murid_baharu',
+name: 'Data Murid Baharu',
+tag: 'Baharu',
+desc: 'Murid baharu masuk untuk disemak dan diselaraskan ke senarai semasa.',
+fields: [
+{ key: 'nama', label: 'Nama Murid', type: 'text' },
+{ key: 'no_ic', label: 'No. IC / Sijil Lahir', type: 'text' },
+{ key: 'jantina', label: 'Jantina', type: 'select', options:['Lelaki','Perempuan'] },
+{ key: 'kelas_cadangan', label: 'Kelas Cadangan', type: 'text' },
+{ key: 'tarikh_masuk', label: 'Tarikh Masuk', type: 'date' },
+{ key: 'catatan', label: 'Catatan', type: 'textarea' }
+]
+},
+{
+id: 'murid_keluar',
+name: 'Data Murid Keluar',
+tag: 'Keluar',
+desc: 'Rekod murid yang berpindah keluar / tamat persekolahan.',
+fields: [
+{ key: 'nama', label: 'Nama Murid', type: 'text' },
+{ key: 'no_ic', label: 'No. IC / Sijil Lahir', type: 'text' },
+{ key: 'kelas_akhir', label: 'Kelas Akhir', type: 'text' },
+{ key: 'tarikh_keluar', label: 'Tarikh Keluar', type: 'date' },
+{ key: 'sebab', label: 'Sebab / Destinasi', type: 'textarea' }
+]
+},
+{
+id: 'arkib_murid',
+name: 'Arkib Murid',
+tag: 'Arkib',
+desc: 'Simpanan jangka panjang rekod murid yang tidak lagi aktif.',
+fields: [
+{ key: 'nama', label: 'Nama Murid', type: 'text' },
+{ key: 'no_ic', label: 'No. IC / Sijil Lahir', type: 'text' },
+{ key: 'tahun_masuk', label: 'Tahun Masuk', type: 'number' },
+{ key: 'tahun_keluar', label: 'Tahun Keluar', type: 'number' },
+{ key: 'kelas_akhir', label: 'Kelas Akhir', type: 'text' }
+]
+},
+{
+id: 'bantuan_murid',
+name: 'Data Bantuan Murid',
+tag: 'Bantuan',
+desc: 'Rekod bantuan murid (RMT, KWAMP, SPBT, kebajikan dan lain-lain).',
+fields: [
+{ key: 'nama', label: 'Nama Murid', type: 'text' },
+{ key: 'no_ic', label: 'No. IC / Sijil Lahir', type: 'text' },
+{ key: 'kelas', label: 'Kelas', type: 'text' },
+{ key: 'jenis_bantuan', label: 'Jenis Bantuan', type: 'text', hint:'Contoh: RMT, KWAMP, SPBT' },
+{ key: 'status', label: 'Status', type: 'select', options:['Aktif','Tamat','Ditangguh'] },
+{ key: 'catatan', label: 'Catatan', type: 'textarea' }
+]
+},
+{
+id: 'kehadiran_murid',
+name: 'Data Kehadiran',
+tag: 'Kehadiran',
+desc: 'Rekod ringkas kehadiran murid (harian / ringkasan).',
+fields: [
+{ key: 'tarikh', label: 'Tarikh', type: 'date' },
+{ key: 'nama', label: 'Nama Murid', type: 'text' },
+{ key: 'no_ic', label: 'No. IC', type: 'text' },
+{ key: 'kelas', label: 'Kelas', type: 'text' },
+{ key: 'status', label: 'Status Kehadiran', type: 'select', options:['Hadir','Tidak Hadir','MC','Urusan','Lewat'] },
+{ key: 'catatan', label: 'Catatan', type: 'textarea' }
+]
+}
+];
+
+// ========== LOGIK APLIKASI ASAS (JANGAN USIK JIKA TAK PERLU) ==========
+
+let currentModule = null;
+let currentData = [];
+let filteredData = [];
+
+const moduleListEl = document.getElementById('moduleList');
+const pageTitleEl = document.getElementById('pageTitle');
+const pageDescEl = document.getElementById('pageDesc');
+const formCardEl = document.getElementById('formCard');
+const tableCardEl = document.getElementById('tableCard');
+const emptyCardEl = document.getElementById('emptyCard');
+const formFieldsEl = document.getElementById('formFields');
+const dataFormEl = document.getElementById('dataForm');
+const recordIndexEl = document.getElementById('recordIndex');
+const formTitleEl = document.getElementById('formTitle');
+const tableSubtitleEl = document.getElementById('tableSubtitle');
+const formHintEl = document.getElementById('formHint');
+const tableHeadRowEl = document.getElementById('tableHeadRow');
+const tableBodyEl = document.getElementById('tableBody');
+const searchBoxEl = document.getElementById('searchBox');
+const importFileEl = document.getElementById('importFile');
+const btnExportEl = document.getElementById('btnExport');
+const btnClearEl = document.getElementById('btnClear');
+const btnResetEl = document.getElementById('btnReset');
+const btnSubmitEl = document.getElementById('btnSubmit');
+
+function storageKeyForModule(mod){
+return 'skcm_datahub_' + mod.id;
+}
+
+function loadData(mod){
+try{
+const raw = localStorage.getItem(storageKeyForModule(mod));
+if(!raw) return [];
+const parsed = JSON.parse(raw);
+return Array.isArray(parsed)?parsed:[];
+}catch(e){
+console.warn('Gagal baca data', e);
+return [];
+}
+}
+
+function saveData(mod,data){
+localStorage.setItem(storageKeyForModule(mod), JSON.stringify(data || []));
+}
+
+function renderModuleList(){
+moduleListEl.innerHTML = '';
+MODULES.forEach(mod=>{
+const li = document.createElement('li');
+li.className = 'module-item';
+const btn = document.createElement('button');
+btn.type='button';
+btn.className='module-btn';
+btn.dataset.moduleId = mod.id;
+btn.innerHTML = '<span class="label">'+mod.name+'</span><span class="tag">'+(mod.tag||'Modul')+'</span>';
+btn.addEventListener('click', ()=>selectModule(mod.id));
+li.appendChild(btn);
+moduleListEl.appendChild(li);
+});
+}
+
+function selectModule(id){
+const mod = MODULES.find(m=>m.id===id);
+if(!mod) return;
+currentModule = mod;
+// highlight
+document.querySelectorAll('.module-btn').forEach(btn=>{
+btn.classList.toggle('active', btn.dataset.moduleId===id);
+});
+
+pageTitleEl.textContent = mod.name;
+pageDescEl.textContent = mod.desc || '';
+formTitleEl.textContent = 'Rekod baharu: ' + mod.name;
+tableSubtitleEl.textContent = 'Rekod untuk modul "'+mod.name+'" akan dipaparkan di sini.';
+formHintEl.textContent = 'Pastikan sekurang-kurangnya satu medan unik (contoh: No. IC) diisi bagi memudahkan semakan pendua.';
+
+emptyCardEl.style.display='none';
+formCardEl.style.display='';
+tableCardEl.style.display='';
+
+buildFormFields(mod);
+buildTableHead(mod);
+
+currentData = loadData(mod);
+filteredData = [...currentData];
+recordIndexEl.value='';
+dataFormEl.reset();
+renderTable();
+}
+
+function buildFormFields(mod){
+formFieldsEl.innerHTML='';
+(mod.fields||[]).forEach(field=>{
+const g = document.createElement('div');
+g.className='form-group';
+const lab = document.createElement('label');
+lab.textContent = field.label || field.key;
+lab.htmlFor = 'fld_'+field.key;
+g.appendChild(lab);
+let input;
+if(field.type==='select'){
+input=document.createElement('select');
+(field.options||[]).forEach(opt=>{
+const o=document.createElement('option');
+o.value=opt;
+o.textContent=opt;
+input.appendChild(o);
+});
+}else if(field.type==='textarea'){
+input=document.createElement('textarea');
+}else{
+input=document.createElement('input');
+input.type = field.type === 'number' ? 'number' : (field.type === 'date' ? 'date' : 'text');
+}
+input.id = 'fld_'+field.key;
+input.name = field.key;
+g.appendChild(input);
+if(field.hint){
+const small=document.createElement('small');
+small.style.fontSize='.7rem';
+small.style.color='var(--muted)';
+small.textContent = field.hint;
+g.appendChild(small);
+}
+formFieldsEl.appendChild(g);
+});
+}
+
+function buildTableHead(mod){
+tableHeadRowEl.innerHTML='';
+(mod.fields||[]).forEach(field=>{
+const th=document.createElement('th');
+th.textContent = field.label || field.key;
+tableHeadRowEl.appendChild(th);
+});
+const thAct=document.createElement('th');
+thAct.textContent='Tindakan';
+tableHeadRowEl.appendChild(thAct);
+}
+
+function renderTable(){
+tableBodyEl.innerHTML='';
+const data = filteredData || [];
+if(!data.length){
+const tr=document.createElement('tr');
+const td=document.createElement('td');
+td.colSpan=(currentModule.fields.length+1);
+td.textContent='Tiada rekod lagi. Sila tambah rekod baharu atau import CSV.';
+td.style.fontSize='.8rem';
+td.style.color='var(--muted)';
+tr.appendChild(td);
+tableBodyEl.appendChild(tr);
+return;
+}
+data.forEach((row,idx)=>{
+const tr=document.createElement('tr');
+currentModule.fields.forEach(field=>{
+const td=document.createElement('td');
+let val = row[field.key] ?? '';
+if(typeof val === 'string' && val.length>120){
+val = val.slice(0,117)+'…';
+}
+td.textContent = val;
+tr.appendChild(td);
+});
+const tdAct=document.createElement('td');
+tdAct.className='actions-cell';
+const bEdit=document.createElement('button');
+bEdit.type='button';
+bEdit.className='btn btn-ghost';
+bEdit.style.fontSize='.7rem';
+bEdit.textContent='Edit';
+bEdit.addEventListener('click', ()=>startEditRecord(idx));
+const bDel=document.createElement('button');
+bDel.type='button';
+bDel.className='btn btn-danger';
+bDel.style.fontSize='.7rem';
+bDel.textContent='Padam';
+bDel.addEventListener('click', ()=>deleteRecord(idx));
+tdAct.appendChild(bEdit);
+tdAct.appendChild(bDel);
+tr.appendChild(tdAct);
+tableBodyEl.appendChild(tr);
+});
+}
+
+function collectFormData(){
+const obj={};
+(currentModule.fields||[]).forEach(field=>{
+const el=document.getElementById('fld_'+field.key);
+if(!el) return;
+let val = el.value;
+if(field.type==='number'){
+val = val===''? '' : Number(val);
+}
+obj[field.key]=val;
+});
+return obj;
+}
+
+dataFormEl.addEventListener('submit', e=>{
+e.preventDefault();
+if(!currentModule) return;
+const obj = collectFormData();
+const idxStr = recordIndexEl.value;
+if(idxStr===''){
+currentData.push(obj);
+}else{
+const idx = parseInt(idxStr,10);
+if(!Number.isNaN(idx) && idx>=0 && idx<currentData.length){
+currentData[idx]=obj;
+}
+}
+saveData(currentModule,currentData);
+filteredData=[...currentData];
+recordIndexEl.value='';
+dataFormEl.reset();
+renderTable();
+});
+
+btnResetEl.addEventListener('click', ()=>{
+recordIndexEl.value='';
+dataFormEl.reset();
+});
+
+function startEditRecord(idx){
+const row = filteredData[idx];
+if(!row) return;
+// Cari index sebenar dalam currentData
+const actualIndex = currentData.indexOf(row) !== -1 ? currentData.indexOf(row) : idx;
+recordIndexEl.value = actualIndex;
+(currentModule.fields||[]).forEach(field=>{
+const el=document.getElementById('fld_'+field.key);
+if(!el) return;
+const val = row[field.key] ?? '';
+el.value = val;
+});
+formTitleEl.textContent = 'Edit rekod ('+(actualIndex+1)+')';
+}
+
+function deleteRecord(idx){
+if(!confirm('Padam rekod ini? Tindakan tidak boleh diundur.')) return;
+const row = filteredData[idx];
+const actualIndex = currentData.indexOf(row) !== -1 ? currentData.indexOf(row) : idx;
+if(actualIndex>=0){
+currentData.splice(actualIndex,1);
+saveData(currentModule,currentData);
+filteredData=[...currentData];
+renderTable();
+}
+}
+
+searchBoxEl.addEventListener('input', ()=>{
+const q = searchBoxEl.value.toLowerCase();
+if(!q){
+filteredData=[...currentData];
+renderTable();
+return;
+}
+filteredData = currentData.filter(row=>{
+return Object.values(row).some(v=> String(v??'').toLowerCase().includes(q));
+});
+renderTable();
+});
+
+// Import CSV ringkas
+importFileEl.addEventListener('change', e=>{
+const file = e.target.files[0];
+if(!file || !currentModule) return;
+const reader = new FileReader();
+reader.onload = evt=>{
+const text = evt.target.result;
+const lines = text.split(/\r?\n/).map(l=>l.trim()).filter(l=>l);
+if(lines.length<2){
+alert('Fail CSV kosong atau tidak sah.');
+return;
+}
+const header = lines[0].split(',').map(h=>h.trim());
+const newRows=[];
+for(let i=1;i<lines.length;i++){
+const parts = lines[i].split(',');
+const obj={};
+currentModule.fields.forEach(field=>{
+const idx = header.indexOf(field.key);
+if(idx!==-1){
+obj[field.key] = parts[idx] ?? '';
+}else{
+obj[field.key] = '';
+}
+});
+newRows.push(obj);
+}
+currentData = currentData.concat(newRows);
+saveData(currentModule,currentData);
+filteredData=[...currentData];
+renderTable();
+alert('Import selesai: '+newRows.length+' rekod ditambah.');
+importFileEl.value='';
+};
+reader.readAsText(file);
+});
+
+// Export CSV
+btnExportEl.addEventListener('click', ()=>{
+if(!currentModule) return;
+if(!currentData.length){
+alert('Tiada data untuk diexport.');
+return;
+}
+const header = currentModule.fields.map(f=>f.key).join(',');
+const rows = currentData.map(row=>{
+return currentModule.fields.map(f=>{
+let v = row[f.key] ?? '';
+const s = String(v).replace(/"/g,'""');
+return '"'+s+'"';
+}).join(',');
+});
+const csv = [header].concat(rows).join('\n');
+const blob = new Blob([csv],{type:'text/csv;charset=utf-8;'});
+const url = URL.createObjectURL(blob);
+const a = document.createElement('a');
+a.href=url;
+a.download=currentModule.id+'.csv';
+document.body.appendChild(a);
+a.click();
+document.body.removeChild(a);
+URL.revokeObjectURL(url);
+});
+
+// Clear module data
+btnClearEl.addEventListener('click', ()=>{
+if(!currentModule) return;
+if(!confirm('Kosongkan semua data untuk modul "'+currentModule.name+'"?')) return;
+currentData=[];
+filteredData=[];
+saveData(currentModule,currentData);
+renderTable();
+});
+
+// Inisialisasi
+renderModuleList();
+</script>
+</body>
+</html>
